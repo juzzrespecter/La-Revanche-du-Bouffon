@@ -1,7 +1,27 @@
-# nginx hidden service
+# !! nginx hidden service
 HiddenServiceDir /var/lib/tor/onion-nginx/
 HiddenServicePort 80 unix:/var/run/tor/onion-nginx.sock
+HiddenServiceVersion 3
 
-# ssh hidden service
+# !! ssh hidden service
 HiddenServiceDir /var/lib/tor/onion-ssh/
 HiddenServicePort 4242 unix:/var/run/tor/onion-ssh.sock
+HiddenServiceVersion 3
+
+# Solo hosting, capamos clientes salientes del servidor
+SocksPort 0 
+ControlPort 0
+
+Log notice syslog
+SafeLogging 1
+Sandbox 1
+NoExec 1
+
+HiddenServiceMaxStreams 50
+HiddenServiceMaxStreamsCloseCircuit 1
+HiddenServiceEnableIntroDoSDefense 1
+
+# Defensas Proof-of-Work
+HiddenServicePoWDefensesEnabled 1
+HiddenServicePoWQueueRate 20
+HiddenServicePoWQueueBurst 40

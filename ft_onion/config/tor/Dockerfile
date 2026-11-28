@@ -29,9 +29,17 @@ EOF
 RUN wget -qO- https://deb.torproject.org/torproject.org/A3C4F0F979CAA22CDBA8F512EE8CBC9E886DDD89.asc |\
     gpg --dearmor |\
     tee /usr/share/keyrings/deb.torproject.org-keyring.gpg >/dev/null
-RUN apt update && \
-    apt install tor deb.torproject.org-keyring -y
+RUN apt-get update && \
+    apt-get install tor deb.torproject.org-keyring -y && \
+    apt-get autoremove -y && \
+    apt-get purge gnupg wget -y && \
+    rm -rf /var/lib/apt/lists/*
 
-COPY ./config/tor/docker-entrypoint.sh /docker-entrypoint.sh
+RUN groupadd -g 10001 uptor && \
+    useradd -g 10001 -u 10001 -M -s /usr/sbin/nologin uptor
 
-CMD ["tor"]
+COPY --chown=uptor:uptor config/tor/torrc /etc/tor/torrc
+
+USER 10001:10001
+
+CMD ["tor", "-f", "/etc/tor/torrc"]
