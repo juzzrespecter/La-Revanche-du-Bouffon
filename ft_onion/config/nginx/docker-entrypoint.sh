@@ -6,7 +6,7 @@ if ! [ -f "$SSH_UNIX_SOCKET" ]; then
     socat TCP-LISTEN:4242,reuseaddr,fork TCP:127.0.0.1:4242 &
 fi
 
-cleanup {
+cleanup() {
     killall -9 socat
     systemctl stop sshd   
 }
