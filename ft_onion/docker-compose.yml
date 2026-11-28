@@ -1,5 +1,17 @@
+x-common-hardening: &common
+  read_only: true
+  ports: !reset null
+  cap_drop: !override ["ALL"]
+  environment: !reset null
+  init: true
+  tmpfs: ["/tmp:size=64m,mode=1777,noexec,nosuid,nodev"]
+  user: 10001:10001
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 256
+
 services:
   nginx:
+    <<: *common   
     container_name: nginx
     build:
       context: .
@@ -12,7 +24,8 @@ services:
       - onion_sockets:/var/run/tor/sockets/
     network_mode: none
 
-  tor:
+  tor: 
+    <<: *common   
     container_name: tor-service
     build:
       context: .
