@@ -15,7 +15,7 @@ import (
 )
 
 var validExts = []string{
-	".jpg", ".jpeg", ".png", ".bmp",
+	".jpg", ".jpeg", ".png", ".bmp", ".gif",
 }
 
 func Usage() {
@@ -98,6 +98,16 @@ func main() {
 					return
 				}
 				imgInfo = bmpInfo
+			case ".gif":
+				magic := make([]byte, 6)
+				f.Read(magic)
+				switch string(magic) {
+				case "GIF87a", "GIF89a":
+					imgInfo = ""
+				default:
+					errs <- fmt.Errorf("%s: not a .gif file")
+					return
+				}
 			default:
 				errs <- fmt.Errorf("%s: won't do", file)
 				return
