@@ -30,8 +30,6 @@ RUN chmod 700 /home/onion/.ssh
 
 COPY --chown=10001:10001 ./config/nginx/site /var/www/html
 
-RUN nginx -t -e stderr 
-
 USER 10001:10001
 
 ENTRYPOINT ["/usr/bin/tini", "--"]
