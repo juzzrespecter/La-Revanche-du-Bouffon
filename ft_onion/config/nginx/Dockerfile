@@ -18,7 +18,8 @@ RUN groupadd --gid ${GID:-10001} www \
         --system www
 
 # Usuario para acceso a ssh
-RUN useradd -g onion onion
+RUN groupadd onion && \
+    useradd -g onion onion
 
 COPY --chown=root:root ./config/nginx/sshd_config /etc/sshd/sshd_config
 COPY --chown=root:root --chmod=0644 ./config/nginx/nginx.conf /etc/nginx/nginx.conf
@@ -33,5 +34,5 @@ RUN nginx -t -e stderr
 
 USER 10001:10001
 
-ENTRYPOINT ["/usr/bin/tini", "--", "/docker-entrypoint.sh"]
-CMD ["/"]
+ENTRYPOINT ["/usr/bin/tini", "--"]
+CMD ["/usr/bin/supervisord", "-c", "/etc/supervisor.d/supervisord.conf"]
