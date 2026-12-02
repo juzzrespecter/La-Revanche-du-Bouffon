@@ -1,0 +1,10 @@
+*
+!go.mod
+!go.sum
+
+!ft_otp.go
+!ft_otp_test.go
+!internal
+!pkg
+
+!Makefile

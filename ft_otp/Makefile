@@ -26,14 +26,26 @@ test:
 $(BUILD_DIR):
 	mkdir -pv $(BUILD_DIR)
 
+# ~ Containerización ~
+IMAGE ?= 42otp
+.PHONY: deploy image
+image:
+	docker inspect $(IMAGE) >/dev/null 2>&1 || docker build --no-cache -t $(IMAGE) .
+
+deploy: image
+	docker run --rm -it --entrypoint "/bin/bash" $(IMAGE)
+# ~
+
 .PHONY: clean
-clean: $(TARGET)
-	rm $@
+clean:
+	@rm -rfv $(TARGET)
 
 .DEFAULT:
 	@echo "$(MAKECMDGOALS): unknown rule"
 	@echo "usage:"
 	@echo ""
 	@echo "build:	Generate ft_otp binary"
-	@echo "run: 	Run ft_otp"
-	@echo "clean:   Remove binary"
+	@echo "run:		Run ft_otp"
+	@echo "clean:	Remove binary"
+	@echo "deploy:	Run containerized app"
+	@exit 1
