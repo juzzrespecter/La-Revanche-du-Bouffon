@@ -1,5 +1,6 @@
-SHELL := /bin/bash
-.SHELLFLAGS := -eu -o pipefail -c
+SHELL			:= /bin/bash
+.SHELLFLAGS 	:= -eu -o pipefail -c
+.DEFAULT_GOAL	:= build
 
 BIN ?= ft_otp
 BUILD_DIR ?= ./bin
@@ -10,12 +11,16 @@ GO ?= go
 BUILD ?= $(GO) build
 RUN ?= $(GO) run
 
+.PHONY: tidy
+tidy:
+	@$(GO) mod tidy
+
 .PHONY: build
-build: $(MAIN) | $(BUILD_DIR)
+build: $(MAIN) tidy | $(BUILD_DIR)
 	$(BUILD) -o $(TARGET) $(notdir $<)
 
 .PHONY: run
-run:
+run: build
 	$(RUN) $(MAIN)
 
 .PHONY: test
