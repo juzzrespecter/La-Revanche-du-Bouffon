@@ -6,6 +6,7 @@ require (
 	github.com/pquerna/otp v1.5.0
 	github.com/yeqown/go-qrcode/v2 v2.2.5
 	github.com/yeqown/go-qrcode/writer/standard v1.3.0
+	golang.org/x/term v0.5.0
 )
 
 require (
@@ -15,4 +16,5 @@ require (
 	github.com/pkg/errors v0.9.1 // indirect
 	github.com/yeqown/reedsolomon v1.0.0 // indirect
 	golang.org/x/image v0.10.0 // indirect
+	golang.org/x/sys v0.36.0 // indirect
 )
