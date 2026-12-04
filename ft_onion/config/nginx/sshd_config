@@ -1,0 +1,33 @@
+Port 4242
+
+ListenAddress 127.0.0.1
+
+KbdInteractiveAuthentication no
+
+UsePAM yes
+
+PrintMotd no
+
+AcceptEnv LANG LC_* COLORTERM NO_COLOR
+
+Subsystem	sftp	/usr/lib/openssh/sftp-server
+
+# sshd hardening
+
+X11Forwarding no
+
+PermitRootLogin no
+AllowUsers onion
+
+AuthenticationMethods publickey
+PubkeyAuthentication yes
+PasswordAuthentication no
+
+PermitEmptyPasswords no
+
+MaxAuthTries 3
+LoginGraceTime 60
+MaxStartups 3
+
+ClientAliveInterval 300
+CLientActiveCountMax 0
