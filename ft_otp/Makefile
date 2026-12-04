@@ -13,7 +13,8 @@ RUN ?= $(GO) run
 
 .PHONY: tidy
 tidy:
-	@$(GO) mod tidy
+	@$(GO) mod verify
+	@$(GO) mod tidy --diff
 
 .PHONY: build
 build: $(MAIN) tidy | $(BUILD_DIR)
@@ -24,8 +25,7 @@ run: build
 	$(RUN) $(MAIN)
 
 .PHONY: test
-test:
-	$(GO) mod tidy
+test: tidy
 	$(GO) test -v ./...
 
 $(BUILD_DIR):

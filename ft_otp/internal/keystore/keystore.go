@@ -5,7 +5,9 @@ import (
 	"crypto/cipher"
 	"crypto/rand"
 	"crypto/sha512"
+	"errors"
 	"fmt"
+	"ft_otp/internal/utils"
 	"os"
 )
 
@@ -23,7 +25,7 @@ func encryptKey(plaintext, key []byte) ([]byte, error) {
 	}
 	nonce := make([]byte, aesgcm.NonceSize())
 	rand.Read(nonce)
-	ciphertext := aesgcm.Seal(nil, nonce, plaintext, nil)
+	ciphertext := aesgcm.Seal(nonce, nonce, plaintext, nil)
 	return ciphertext, nil
 }
 
@@ -41,12 +43,12 @@ func decryptKey(ciphertext, key []byte) ([]byte, error) {
 
 	ns := gcm.NonceSize()
 	if len(ciphertext) < ns+gcm.Overhead() {
-		return nil, fmt.Errorf("malformed encrypted key")
+		return nil, errors.New("malformed encrypted key")
 	}
 	nonce, ct := ciphertext[:ns], ciphertext[ns:]
-	plaintext, err := gcm.Open(nonce, nonce, ct, nil)
+	plaintext, err := gcm.Open(nil, nonce, ct, nil)
 	if err != nil {
-		return nil, err
+		return nil, utils.ErrMismatchKey
 	}
 	return plaintext, nil
 }
@@ -73,9 +75,6 @@ func EncryptKey(key, passwd []byte) error {
 
 func DecryptKey(key string, passwd []byte) ([]byte, error) {
 	encKey, err := os.ReadFile(key)
-	if err != nil {
-		return nil, fmt.Errorf("DecryptKey: %w", err)
-	}
 	if err != nil {
 		return nil, fmt.Errorf("DecryptKey: %w", err)
 	}

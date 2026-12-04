@@ -69,12 +69,12 @@ func main() {
 	if keyArgs.hexKey != "" {
 		decoded, err := utils.ValidateInput(keyArgs.hexKey)
 		if err != nil {
-			fmt.Fprint(os.Stderr, "ft_otp: %w", err)
+			fmt.Fprintf(os.Stderr, "ft_otp: %v\n", err)
 			os.Exit(1)
 		}
 		passwd, err := utils.ReadInput()
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "ft_otp: %v", err)
+			fmt.Fprintf(os.Stderr, "ft_otp: %v\n", err)
 			os.Exit(1)
 		}
 		if err := keystore.EncryptKey(decoded, passwd); err != nil {
@@ -92,6 +92,7 @@ func main() {
 			case input == "y" || input == "yes":
 				if err := generateQR(decoded); err != nil {
 					fmt.Fprintln(os.Stderr, err)
+					return
 				}
 				fmt.Println("Code successfully generated in ./otp-code.jpeg")
 				return
@@ -103,7 +104,7 @@ func main() {
 	if keyArgs.keyFile != "" {
 		passwd, err := utils.ReadInput()
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "ft_otp: %v", err)
+			fmt.Fprintf(os.Stderr, "ft_otp: %v\n", err)
 			os.Exit(1)
 		}
 		key, err := keystore.DecryptKey(keyArgs.keyFile, passwd)
@@ -112,6 +113,6 @@ func main() {
 			os.Exit(1)
 		}
 		code := totp.TOTP(key)
-		fmt.Printf("Code: %06s\n", code)
+		fmt.Printf("Code: %s\n", code)
 	}
 }
