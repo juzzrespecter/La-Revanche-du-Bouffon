@@ -24,7 +24,10 @@ func encryptKey(plaintext, key []byte) ([]byte, error) {
 		return nil, err
 	}
 	nonce := make([]byte, aesgcm.NonceSize())
-	rand.Read(nonce)
+	_, err = rand.Read(nonce)
+	if err != nil {
+		return nil, err
+	}
 	ciphertext := aesgcm.Seal(nonce, nonce, plaintext, nil)
 	return ciphertext, nil
 }

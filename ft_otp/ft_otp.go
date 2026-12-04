@@ -26,7 +26,7 @@ func generateQR(secret []byte) error {
 		issuer string = "ft_otp"
 	)
 	encodedSecret := base32.StdEncoding.EncodeToString(secret)
-	totpCode := fmt.Sprintf("otpauth://totp/%s?secret=%s&issuer=%s", label, encodedSecret, issuer)
+	totpCode := fmt.Sprintf("otpauth://totp/%s?secret=%s&issuer=%s&digits=6", label, encodedSecret, issuer)
 	qrc, err := qrcode.New(totpCode)
 	if err != nil {
 		return err
