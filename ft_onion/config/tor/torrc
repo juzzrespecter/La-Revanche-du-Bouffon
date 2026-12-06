@@ -1,11 +1,13 @@
+DataDirectory /var/lib/tor
+
 # !! nginx hidden service
 HiddenServiceDir /var/lib/tor/onion-nginx/
-HiddenServicePort 80 unix:/var/run/tor/sockets/onion-nginx.sock
+HiddenServicePort 80 unix:/var/run/tor/nginx/onion-nginx.sock
 HiddenServiceVersion 3
 
 # !! ssh hidden service
 HiddenServiceDir /var/lib/tor/onion-ssh/
-HiddenServicePort 4242 unix:/var/run/tor/sockets/onion-ssh.sock
+HiddenServicePort 4242 unix:/var/run/tor/sshd/onion-ssh.sock
 HiddenServiceVersion 3
 
 # Solo hosting, capamos clientes salientes del servidor

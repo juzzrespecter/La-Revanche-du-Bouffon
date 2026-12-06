@@ -1,16 +1,15 @@
 Port 4242
-
 ListenAddress 127.0.0.1
 
 KbdInteractiveAuthentication no
-
-UsePAM yes
-
+UsePAM no
 PrintMotd no
-
 AcceptEnv LANG LC_* COLORTERM NO_COLOR
-
 Subsystem	sftp	/usr/lib/openssh/sftp-server
+PidFile /tmp/sshd.pid
+
+HostKey /run/secrets/ssh_host_ed25519_key
+AuthorizedKeysFile /home/onion/.ssh/authorized_keys
 
 # sshd hardening
 
@@ -30,4 +29,4 @@ LoginGraceTime 60
 MaxStartups 3
 
 ClientAliveInterval 300
-CLientActiveCountMax 0
+ClientAliveCountMax 0

@@ -1,10 +1,14 @@
 ARG DISTRO=trixie
 FROM debian:$DISTRO-slim
+ARG GID=10001
+ARG UID=10003
 
 ARG DISTRO
 ENV DISTRO=$DISTRO
 RUN <<EOF
 #!/bin/bash
+set -euo pipefail
+
 SUPPORTED_ARCHS=(amd64 arm64)
 
 ARCH=$(dpkg --print-architecture)
@@ -35,11 +39,11 @@ RUN apt-get update && \
     apt-get purge gnupg wget -y && \
     rm -rf /var/lib/apt/lists/*
 
-RUN groupadd -g 10001 uptor && \
-    useradd -g 10001 -u 10001 -M -s /usr/sbin/nologin uptor
+RUN groupadd -g ${GID:-10001} uptor && \
+    useradd -g ${GID:-10001} -u ${UID:-10003} -M -s /usr/sbin/nologin uptor
 
 COPY --chown=uptor:uptor config/tor/torrc /etc/tor/torrc
 
-USER 10001:10001
+USER ${UID}:${GID}
 
 CMD ["tor", "-f", "/etc/tor/torrc"]
