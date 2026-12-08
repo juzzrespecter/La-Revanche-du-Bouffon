@@ -33,7 +33,7 @@ func xor(a []byte, b []byte) []byte {
 }
 
 func HMAC(K []byte, c []byte) []byte {
-	if len(K) > int(B) {
+	if len(K) > B {
 		K = shaSum(K)
 	}
 	if len(K) < B {

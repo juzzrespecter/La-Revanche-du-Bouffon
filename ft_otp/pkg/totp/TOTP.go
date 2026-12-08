@@ -2,6 +2,7 @@ package totp
 
 import (
 	"encoding/binary"
+	"fmt"
 	hmac "ft_otp/internal/HMAC"
 	"strconv"
 	"time"
@@ -22,5 +23,5 @@ func TOTP(K []byte) string {
 	binary.BigEndian.PutUint64(T, uint64(t))
 	hmac := hmac.HMAC(K, T)
 	code := dt(hmac)
-	return strconv.Itoa(code)
+	return fmt.Sprintf("%06s", strconv.Itoa(code))
 }
