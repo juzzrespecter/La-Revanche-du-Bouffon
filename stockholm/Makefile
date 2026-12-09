@@ -32,3 +32,4 @@ $(BUILD_DIR):
 	@echo "make [build] : build stockholm binary"
 	@echo "make run     : run without building"
 	@echo "make clean   : remove build"
+	@exit 1
