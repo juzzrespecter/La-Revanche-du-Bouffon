@@ -34,6 +34,9 @@ func main() {
 	if *r != "" {
 		ransom.Reverse(*r)
 	} else {
-		ransom.Crypt()
+		if err := ransom.Crypt(); err != nil {
+			fmt.Fprintf(os.Stderr, "stockholm: %v\n", err)
+			os.Exit(1)
+		}
 	}
 }
