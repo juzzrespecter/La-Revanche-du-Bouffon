@@ -4,7 +4,7 @@ import (
 	"encoding/base32"
 	"flag"
 	"fmt"
-	"ft_otp/internal/encrypt"
+	"ft_otp/internal/keystore"
 	"ft_otp/internal/utils"
 	"ft_otp/pkg/totp"
 	"os"
@@ -20,13 +20,13 @@ type KeyArgs struct {
 
 var keyArgs KeyArgs
 
-func generateQR(secret string) error {
+func generateQR(secret []byte) error {
 	const (
 		label  string = "user"
 		issuer string = "ft_otp"
 	)
-	encodedSecret := base32.StdEncoding.EncodeToString([]byte(secret))
-	totpCode := fmt.Sprintf("otpauth://totp/%s?secret=%s&issuer=%s", label, encodedSecret, issuer)
+	encodedSecret := base32.StdEncoding.EncodeToString(secret)
+	totpCode := fmt.Sprintf("otpauth://totp/%s?secret=%s&issuer=%s&digits=6", label, encodedSecret, issuer)
 	qrc, err := qrcode.New(totpCode)
 	if err != nil {
 		return err
@@ -67,11 +67,21 @@ func main() {
 	}
 
 	if keyArgs.hexKey != "" {
-		if err := encrypt.EncryptKey(keyArgs.hexKey); err != nil {
+		decoded, err := utils.ValidateInput(keyArgs.hexKey)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "ft_otp: %v\n", err)
+			os.Exit(1)
+		}
+		passwd, err := utils.ReadInput()
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "ft_otp: %v\n", err)
+			os.Exit(1)
+		}
+		if err := keystore.EncryptKey(decoded, passwd); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
 		}
-		fmt.Println("Key saved succesfully in ft_otp.key")
+		fmt.Println("Key saved successfully in ft_otp.key")
 		fmt.Println("Do you want to generate a QR code? (y/n)")
 		for {
 			var input string
@@ -80,10 +90,11 @@ func main() {
 			case err != nil:
 				return
 			case input == "y" || input == "yes":
-				if err := generateQR(keyArgs.hexKey); err != nil {
+				if err := generateQR(decoded); err != nil {
 					fmt.Fprintln(os.Stderr, err)
+					return
 				}
-				fmt.Println("Code succesfully generated in ./otp-code.jpeg")
+				fmt.Println("Code successfully generated in ./otp-code.jpeg")
 				return
 			case input == "no" || input == "n" || input == "":
 				return
@@ -91,12 +102,17 @@ func main() {
 		}
 	}
 	if keyArgs.keyFile != "" {
-		key, err := encrypt.DecryptKey(keyArgs.keyFile)
+		passwd, err := utils.ReadInput()
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "ft_otp: %v\n", err)
+			os.Exit(1)
+		}
+		key, err := keystore.DecryptKey(keyArgs.keyFile, passwd)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
 		}
 		code := totp.TOTP(key)
-		fmt.Printf("Code: %06s\n", code)
+		fmt.Printf("Code: %s\n", code)
 	}
 }
