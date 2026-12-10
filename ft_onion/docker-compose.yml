@@ -1,0 +1,101 @@
+x-common-hardening: &common
+  read_only: true
+  ports: !reset null
+  cap_drop: !override ["ALL"]
+  environment: !reset null
+  init: true
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 256
+
+services:
+  init_permissions:
+    image: busybox
+    user: root
+    command: sh /set_perms.sh
+    volumes:
+      - ./config/init_permissions/set_perms.sh:/set_perms.sh:ro
+      - nginx_socket:/shared/nginx_socket
+      - sshd_socket:/shared/sshd_socket
+      - tor_state:/shared/tor_state
+  nginx:
+    <<: *common   
+    container_name: nginx
+    build:
+      context: .
+      dockerfile: ./config/nginx/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      init_permissions: 
+        condition: "service_completed_successfully"
+    tmpfs:
+      - /tmp:size=64m,mode=1777,noexec,nosuid,nodev
+      - /var/log:size=64m,mode=1777,noexec,nosuid,nodev
+      - /var/cache/nginx/:size=64m,mode=1777,noexec,nosuid,nodev
+    volumes:
+      - ./config/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./config/nginx/site:/var/www/html
+      - nginx_logs:/var/log/nginx
+      - nginx_socket:/var/run/nginx/
+    network_mode: none
+    healthcheck:
+      test: ["CMD", "nginx", "-t", "-e", "stderr"]
+      interval: 1m30s
+      timeout: 30s
+      retries: 5
+      start_period: 30s
+
+  ssh:
+    <<: *common
+    container_name: ssh
+    build:
+      context: .
+      dockerfile: ./config/ssh/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      init_permissions: 
+        condition: "service_completed_successfully"  
+    tmpfs:
+      - /tmp:size=64m,mode=1777,noexec,nosuid,nodev
+      - /var/log:size=64m,mode=1777,noexec,nosuid,nodev
+    volumes:    
+      - ./config/nginx/nginx.conf:/etc/nginx/nginx.conf:rw
+      - ./config/nginx/site:/var/www/html
+      - nginx_logs:/var/log/nginx
+      - sshd_socket:/var/run/tor/sshd/
+    environment:
+      - TINI_SUBREAPER=1
+    secrets:
+      - sshd_host_ed25519_key
+    network_mode: none
+    # Sidecar config.
+    pid: "service:nginx"
+    cap_add: [SYS_PTRACE]
+
+  tor: 
+    <<: *common   
+    container_name: tor-service
+    build:
+      context: .
+      dockerfile: ./config/tor/Dockerfile
+    volumes:
+      - ./config/tor/torrc:/etc/tor/torrc:ro
+      - nginx_socket:/var/run/tor/nginx/
+      - sshd_socket:/var/run/tor/sshd/
+      - tor_state:/var/lib/tor
+    depends_on:
+      nginx:
+        condition: "service_healthy"
+      init_permissions: 
+        condition: "service_completed_successfully"        
+    restart: unless-stopped
+    
+secrets:
+  sshd_host_ed25519_key:
+    file: ./config/secrets/ssh_host_ed25519_key
+  
+volumes:
+  nginx_socket:
+  sshd_socket:
+  sshd_host_keys:
+  nginx_logs:
+  tor_state:

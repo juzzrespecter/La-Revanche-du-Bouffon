@@ -1,0 +1,89 @@
+#!/bin/bash
+
+set -euo pipefail
+
+USAGE="""
+usage: ./utils.sh [-h] [-g]
+
+-h:     Extrae hostname del contenedor de tor
+-g:     Genera host keys para el contenedor de sshd
+-s:     Genera las claves para el acceso por ssh
+"""
+TOR_CONTAINER=tor
+SSH_HOST_KEYS_FOLDER=./config/secrets/
+
+compose_healthcheck() {
+    if [ -z "$(docker compose ps -q --status=running)" ]; then
+        echo -e "Compose is not running! exec 'docker compose up' and try again."
+        exit 1
+    fi
+}
+
+generate_keys() {
+    ssh-keygen -q -t ed25519 -N '' -f "$SSH_HOST_KEYS_FOLDER"ssh_host_ed25519_key
+    shred "$SSH_HOST_KEYS_FOLDER"ssh_host_ed25519_key.pub
+}
+
+generate_onion_ssh_keys() {
+    ssh-keygen -t rsa -b 4096 -f ./id_ed25519 -N "" -C "onion@hardening"
+    chmod 600 ./id_ed25519
+    ssh-keygen -y -f ./id_ed25519 > ./config/ssh/authorized_keys
+
+    openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -in id_ed25519 -out id_ed25519.enc
+    shred -u -z -v ./id_ed25519 ./id_ed25519.pub
+
+    decrypt="""
+Desencripta:
+    openssl enc -d -aes-256-cbc -iter 600000 -pbkdf2 -in id_ed25519.enc -out id_ed25519
+    """
+}
+
+usage() {
+    echo -e "$USAGE" 1>&2
+    exit 1
+}
+
+H= G= S=
+while getopts "hgs" cmd; do
+    case $cmd in
+        h)
+            compose_healthcheck
+            ONION="$(docker compose exec "$TOR_CONTAINER" \
+                cat /var/lib/tor/onion-nginx/hostname)"
+            SSH="$(docker compose exec "$TOR_CONTAINER" \
+                cat /var/lib/tor/onion-ssh/hostname)"
+            H="""
+            NGINX:  hostname $ONION
+            SSH:    hostname $SSH
+            """
+            ;;
+        g)
+            G=1
+            ;;
+        s)
+            S=1
+            ;;
+        *)
+            usage
+            ;;
+    esac
+done
+shift $((OPTIND - 1))
+
+if [ -z "$H" ] && [ -z "$G" ] && [ -z "$S" ]; then
+    usage
+fi
+
+if [ ! -z "$H" ]; then
+    echo -e "$H"
+fi
+
+if [ ! -z "$G" ]; then
+    generate_keys
+fi
+
+if [ ! -z "$S" ]; then
+    generate_onion_ssh_keys
+fi
+
+exit 0
