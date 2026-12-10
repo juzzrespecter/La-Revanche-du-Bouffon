@@ -67,6 +67,9 @@ services:
     secrets:
       - sshd_host_ed25519_key
     network_mode: none
+    # Sidecar config.
+    pid: "service:nginx"
+    cap_add: [SYS_PTRACE]
 
   tor: 
     <<: *common   

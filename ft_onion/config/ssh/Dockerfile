@@ -4,7 +4,7 @@ ARG UID=10002
 
 RUN apt update && \
     apt install openssh-server socat tini supervisor -y --no-install-recommends && \
-    rm -rf /var/lib/apt/lists/* /etc/ssh/ssh_host_* 
+    rm -rf /var/lib/apt/lists/* /etc/ssh/ssh_host_* /etc/supervisor/* 
 
 # Usuario para acceso a ssh
 RUN groupadd --gid ${GID:-10001} onion && \
