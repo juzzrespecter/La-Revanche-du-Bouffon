@@ -1,0 +1,51 @@
+.flex {
+    display: flex;
+}
+
+.align-items-center {
+    align-items: center;
+}
+
+.justify-content-center {
+    justify-content: center;
+}
+
+.w-100 {
+    width: 100%;
+}
+
+.h-100 {
+    height: 100%;
+}
+
+.text-label {
+    font-size: 18px;
+    color: beige;
+}
+
+:root {
+    --red: #ee0000;
+    --red-sombra: #950000;
+    --borde: #2b0a0d;
+    --diam: 8rem;
+}
+
+body {
+    height: 100vh;
+    width: 100vh;
+}
+
+#btn {
+    border: 1px solid var(--borde);
+    border-radius: 50%;
+    background: var(--red);
+
+    width: var(--diam);
+    height: var(--diam);
+    box-shadow: 0 8px 0 var(--red-sombra);
+}
+
+#btn:hover {
+    filter:brightness(80%);
+}
+
