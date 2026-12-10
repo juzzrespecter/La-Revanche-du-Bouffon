@@ -2,3 +2,6 @@
 
 *.md
 !README.md
+
+id_ed25519.enc
+.keys

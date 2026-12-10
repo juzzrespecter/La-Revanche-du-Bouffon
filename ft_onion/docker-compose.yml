@@ -64,8 +64,6 @@ services:
       - sshd_socket:/var/run/tor/sshd/
     environment:
       - TINI_SUBREAPER=1
-    secrets:
-      - sshd_host_ed25519_key
     network_mode: none
     # Sidecar config.
     pid: "service:nginx"
@@ -88,10 +86,6 @@ services:
       init_permissions: 
         condition: "service_completed_successfully"        
     restart: unless-stopped
-    
-secrets:
-  sshd_host_ed25519_key:
-    file: ./config/secrets/ssh_host_ed25519_key
   
 volumes:
   nginx_socket:

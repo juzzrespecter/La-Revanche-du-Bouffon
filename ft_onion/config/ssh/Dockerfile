@@ -15,6 +15,7 @@ RUN groupadd --gid ${GID:-10001} onion && \
 COPY --chown=onion:onion --chmod=0700 ./config/ssh/supervisord.conf /etc/supervisord/supervisord.conf
 COPY --chown=root:root ./config/ssh/sshd_config /etc/sshd/sshd_config
 COPY --chown=onion:onion --chmod=600 ./config/ssh/authorized_keys /home/onion/.ssh/authorized_keys
+COPY --chown=onion:onion --chmod=600 ./.keys/sshd_host_ed25519_key /home/onion/.ssh/sshd_host_ed25519_key
 
 RUN chmod 700 /home/onion/.ssh
 

@@ -8,9 +8,10 @@ usage: ./utils.sh [-h] [-g]
 -h:     Extrae hostname del contenedor de tor
 -g:     Genera host keys para el contenedor de sshd
 -s:     Genera las claves para el acceso por ssh
+-c:     Levanta un docker con torsocks instalado (prueba de ssh)
 """
 TOR_CONTAINER=tor
-SSH_HOST_KEYS_FOLDER=./config/secrets/
+SSH_HOST_KEYS_FOLDER=.keys/
 
 compose_healthcheck() {
     if [ -z "$(docker compose ps -q --status=running)" ]; then
@@ -20,8 +21,9 @@ compose_healthcheck() {
 }
 
 generate_keys() {
-    ssh-keygen -q -t ed25519 -N '' -f "$SSH_HOST_KEYS_FOLDER"ssh_host_ed25519_key
-    shred "$SSH_HOST_KEYS_FOLDER"ssh_host_ed25519_key.pub
+    mkdir -pv $SSH_HOST_KEYS_FOLDER
+    ssh-keygen -q -t ed25519 -N '' -f "$SSH_HOST_KEYS_FOLDER"sshd_host_ed25519_key
+    shred -u -z -v "$SSH_HOST_KEYS_FOLDER"sshd_host_ed25519_key.pub
 }
 
 generate_onion_ssh_keys() {
@@ -43,8 +45,8 @@ usage() {
     exit 1
 }
 
-H= G= S=
-while getopts "hgs" cmd; do
+H= G= S= C=
+while getopts "hgsc" cmd; do
     case $cmd in
         h)
             compose_healthcheck
@@ -63,6 +65,10 @@ while getopts "hgs" cmd; do
         s)
             S=1
             ;;
+        c) 
+            # Entornos sin instalacion
+            C=1
+            ;;
         *)
             usage
             ;;
@@ -70,7 +76,7 @@ while getopts "hgs" cmd; do
 done
 shift $((OPTIND - 1))
 
-if [ -z "$H" ] && [ -z "$G" ] && [ -z "$S" ]; then
+if [ -z "$H" ] && [ -z "$G" ] && [ -z "$S" ] && [ -z "$C" ]; then
     usage
 fi
 
@@ -84,6 +90,11 @@ fi
 
 if [ ! -z "$S" ]; then
     generate_onion_ssh_keys
+fi
+
+if [ ! -z "$C" ]; then 
+    docker compose -f .test/docker-compose.testing.yml up -d
+    docker compose -f .test/docker-compose.testing.yml exec -it tor-client bash
 fi
 
 exit 0
