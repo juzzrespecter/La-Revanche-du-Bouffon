@@ -27,17 +27,18 @@ generate_keys() {
 }
 
 generate_onion_ssh_keys() {
-    ssh-keygen -t rsa -b 4096 -f ./id_ed25519 -N "" -C "onion@hardening"
-    chmod 600 ./id_ed25519
-    ssh-keygen -y -f ./id_ed25519 > ./config/ssh/authorized_keys
+    ssh-keygen -t rsa -b 4096 -f .test/id_ed25519 -N "" -C "onion@hardening"
+    chmod 600 .test/id_ed25519
+    ssh-keygen -y -f .test/id_ed25519 > ./config/ssh/authorized_keys
 
-    openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -in id_ed25519 -out id_ed25519.enc
-    shred -u -z -v ./id_ed25519 ./id_ed25519.pub
+    openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -in .test/id_ed25519 -out .test/id_ed25519.enc
+    shred -u -z -v .test/id_ed25519 .test/id_ed25519.pub
 
     decrypt="""
 Desencripta:
     openssl enc -d -aes-256-cbc -iter 600000 -pbkdf2 -in id_ed25519.enc -out id_ed25519
     """
+    echo -e "$decrypt"
 }
 
 usage() {
@@ -66,7 +67,7 @@ while getopts "hgsc" cmd; do
             S=1
             ;;
         c) 
-            # Entornos sin instalacion
+            # Entornos sin clientes tor instalados
             C=1
             ;;
         *)

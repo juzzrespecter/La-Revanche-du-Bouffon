@@ -67,7 +67,7 @@ services:
     network_mode: none
     # Sidecar config.
     pid: "service:nginx"
-    cap_add: [SYS_PTRACE]
+    cap_add: !override [SYS_PTRACE]
 
   tor: 
     <<: *common   
