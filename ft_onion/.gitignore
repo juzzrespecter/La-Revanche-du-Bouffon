@@ -1,0 +1,8 @@
+*/**/ssh_host_ed25519_key*
+
+*.md
+!README.md
+
+id_ed25519.enc
+.keys
+*/**/authorized_keys
