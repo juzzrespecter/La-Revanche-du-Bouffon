@@ -5,8 +5,7 @@ import (
 	"os"
 )
 
-var pubkey string = `
------BEGIN PUBLIC KEY-----
+var pubkey string = `-----BEGIN PUBLIC KEY-----
 MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1uCSneO9eAUIMBan57VO
 nywGQcUfdKEBQQpDodwZqnt98xTUQfnaZ266QPfEscmWmmHuDyuWh/p4Sd+VkPDl
 9ygWJtMe8E5UBDf8fS1DVz/jlgxbtc3+03lImNUWv7m9zcDPNASos5Jq0udvr6gK
